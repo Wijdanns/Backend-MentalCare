@@ -47,6 +47,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/logout', [AuthApiController::class, 'logout']);
 
+    Route::post('/sso-token', [AuthApiController::class, 'ssoToken'])->middleware('throttle:10,1');
+
     // ================= Pasien =================
     Route::middleware(EnsureRole::class . ':pasien')->group(function () {
 

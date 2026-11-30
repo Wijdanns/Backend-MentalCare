@@ -7,6 +7,8 @@ use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class AuthApiController extends Controller
 {
@@ -94,5 +96,21 @@ class AuthApiController extends Controller
             'message' => 'Sesi diakhiri. Sampai jumpa lagi, semoga harimu menyenangkan!',
             'data'  => null,
         ], 200);
+    }
+
+    public function ssoToken(Request $request)
+    {
+        $user = $request->user();
+
+        abort_unless(in_array($user->role, ['admin', 'psikolog'], true), 403);
+
+        $token = Str::random(64);
+        Cache::put('sso:' . hash('sha256', $token), $user->id, now()->addSeconds(60));
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Token SSO dibuat.',
+            'data'    => ['token' => $token],
+        ]);
     }
 }
