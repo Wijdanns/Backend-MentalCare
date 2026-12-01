@@ -26,6 +26,7 @@ class PsikologPanelProvider extends PanelProvider
         return $panel
             ->id('psikolog')
             ->path('panel-psikolog')
+            ->login(\App\Filament\Auth\RedirectToFrontendLogin::class)
             ->brandName('MentalCare - Psikolog')
             ->colors([
                 'primary' => Color::Amber,
