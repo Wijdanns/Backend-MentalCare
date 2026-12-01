@@ -41,10 +41,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/user', fn (Request $request) => response()->json([
         'status' => 'success',
+        'message' => 'Data pengguna berhasil diambil.',
         'data'   => new UserResource($request->user()),
     ]));
 
     Route::post('/logout', [AuthApiController::class, 'logout']);
+
+    Route::post('/sso-token', [AuthApiController::class, 'ssoToken'])->middleware('throttle:10,1');
 
     // ================= Pasien =================
     Route::middleware(EnsureRole::class . ':pasien')->group(function () {
@@ -75,8 +78,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware(EnsureRole::class . ':psikolog')->prefix('psikolog-saya')->group(function () {
 
         Route::get('/profil', [PsikologSayaApiController::class, 'profil']);
-        Route::post('/profil', [PsikologSayaApiController::class, 'update']); // POST agar bisa upload foto (multipart)
-
+        Route::post('/profil', [PsikologSayaApiController::class, 'update']); 
         Route::get('/jadwal', [PsikologJadwalApiController::class, 'index']);
         Route::post('/jadwal', [PsikologJadwalApiController::class, 'store']);
         Route::put('/jadwal/{id}', [PsikologJadwalApiController::class, 'update']);

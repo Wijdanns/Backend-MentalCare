@@ -28,6 +28,7 @@ class YesPanelProvider extends PanelProvider
             ->default()
             ->id('yes')
             ->path('admin')
+            ->login(\App\Filament\Auth\RedirectToFrontendLogin::class)
             ->brandName('MentalCare')
             ->colors([
                 'primary' =>' #E0004D',

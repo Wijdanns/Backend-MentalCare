@@ -12,58 +12,6 @@ use Illuminate\View\View;
 class ArtikelController extends Controller
 {
     /**
-     * Daftar artikel untuk web, dengan pencarian dan filter kategori.
-     */
-    public function index(Request $request): View
-    {
-        $q = trim((string) $request->query('q', ''));
-        $kategoriId = $request->integer('kategori') ?: null;
-
-        $artikels = Artikel::query()
-            ->with(['kategori', 'user'])
-            ->terbit()
-            ->when($q !== '', fn ($query) => $query->where(function ($w) use ($q) {
-                $w->where('judul', 'like', "%{$q}%")
-                  ->orWhere('isi', 'like', "%{$q}%");
-            }))
-            ->when($kategoriId, fn ($query) => $query->where('id_kategori', $kategoriId))
-            ->orderByDesc('tanggal_publikasi')
-            ->orderByDesc('id')
-            ->paginate(9)
-            ->withQueryString();
-
-        $daftarKategori = KategoriArtikel::query()
-            ->whereHas('artikel', fn ($query) => $query->terbit())
-            ->withCount(['artikel' => fn ($query) => $query->terbit()])
-            ->orderBy('nama_kategori')
-            ->get();
-
-        $kategoriAktif = $kategoriId
-            ? $daftarKategori->firstWhere('id', $kategoriId)
-            : null;
-
-        return view('artikel.index', compact('artikels', 'daftarKategori', 'kategoriAktif', 'q'));
-    }
-
-    public function show(Artikel $artikel): View
-    {
-        $this->pastikanSudahTerbit($artikel);
-
-        $artikel->load(['kategori', 'user']);
-
-        $terkait = Artikel::query()
-            ->with('kategori')
-            ->terbit()
-            ->where('id_kategori', $artikel->id_kategori)
-            ->whereKeyNot($artikel->id)
-            ->orderByDesc('tanggal_publikasi')
-            ->take(3)
-            ->get();
-
-        return view('artikel.show', compact('artikel', 'terkait'));
-    }
-
-    /**
      * Unduh satu artikel sebagai file PDF (DomPDF).
      */
     public function unduh(Artikel $artikel)
