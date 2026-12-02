@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Resources\HasilTes\Schemas;
+namespace App\Filament\Resources\Users\Schemas;
 
 use Filament\Schemas\Schema;
 
