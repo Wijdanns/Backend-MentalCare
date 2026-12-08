@@ -52,7 +52,7 @@ return [
         'foto' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => '/foto-psikolog',
+            'url' => '/foto',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
